@@ -1,0 +1,10 @@
+{
+  "name": "Mi Dinero Claro",
+  "build": { "dockerfile": "Dockerfile" },
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Mi Dinero Claro", "onAutoForward": "openBrowserOnce" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" },
+  "updateContentCommand": "npm ci",
+  "postStartCommand": "bash .devcontainer/iniciar.sh",
+  "postAttachCommand": "bash .devcontainer/direccion.sh"
+}

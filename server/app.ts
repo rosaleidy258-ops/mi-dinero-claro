@@ -38,6 +38,8 @@ export async function crearApp(ctx: Contexto): Promise<App> {
     trustProxy: c.PROXY_CONFIABLE, bodyLimit: 128 * 1024, genReqId: () => randomUUID().slice(0, 8),
   });
 
+  // Fuera de producción se acepta también el propio servidor local: el proxy de Codespaces reescribe Origin a localhost.
+  const origenes = new Set([new URL(c.APP_URL).origin, ...(c.NODE_ENV === 'production' ? [] : [`http://localhost:${c.PUERTO}`, `https://localhost:${c.PUERTO}`])]);
   await app.register(helmet, {
     contentSecurityPolicy: { directives: {
       defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:'], fontSrc: ["'self'"],
@@ -61,7 +63,7 @@ export async function crearApp(ctx: Contexto): Promise<App> {
     // CSRF: además de SameSite=Lax, toda escritura exige una cabecera que otro sitio no puede enviar sin CORS.
     if (!['GET', 'HEAD'].includes(req.method)) {
       const origen = req.headers.origin;
-      if (req.headers['x-mdc'] !== '1' || (origen && origen !== new URL(c.APP_URL).origin)) throw new ErrorApp(403, 'origen_no_valido', 'Solicitud rechazada');
+      if (req.headers['x-mdc'] !== '1' || (origen && !origenes.has(origen))) throw new ErrorApp(403, 'origen_no_valido', 'Solicitud rechazada');
     }
     req.sesion = await leerSesion(bd, c, req);
   });

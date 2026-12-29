@@ -6,6 +6,15 @@ Aplicación web de finanzas personales para República Dominicana: cuentas, movi
 
 No conecta bancos, no recibe depósitos y no mueve dinero: todo es un registro de la persona.
 
+## Probarla sin instalar nada
+
+[![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/rosaleidy258-ops/mi-dinero-claro?quickstart=1)
+
+1. Pulsa el botón, inicia sesión en GitHub y crea el codespace. La primera vez tarda varios minutos.
+2. Cuando esté lista, la app se abre en una pestaña nueva. Si el navegador la bloquea, usa la dirección que aparece en la terminal, o la pestaña **Puertos** → «Mi Dinero Claro» → icono del globo.
+
+Solo tú puedes abrir esa dirección mientras el puerto siga en privado. Es para probar: usa datos ficticios. El codespace se apaga por inactividad; al reabrirlo conserva los datos, y al borrarlo se pierden. Consume la cuota de Codespaces de tu cuenta, así que detenlo o bórralo en https://github.com/codespaces cuando termines.
+
 ## Instalar en tu computadora
 
 Necesitas Node 22.18 o superior y PostgreSQL 15 o superior (se probó con Node 22.24 y PostgreSQL 16).

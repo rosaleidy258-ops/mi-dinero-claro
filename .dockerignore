@@ -7,3 +7,5 @@ web/dist
 respaldos
 docs
 .capturas
+.datos
+.devcontainer

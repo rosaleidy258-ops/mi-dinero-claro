@@ -1,6 +1,8 @@
 import { borrarUsuario } from '../../server/servicios/alta.ts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { filas } from '../../server/db.ts';
+import { crearApp } from '../../server/app.ts';
+import { leerConfig } from '../../server/config.ts';
+import { crearBD, filas } from '../../server/db.ts';
 import { ejecutarTareas } from '../../server/servicios/tareas.ts';
 import type { MotorIA } from '../../server/servicios/ia.ts';
 import { firmar, HOY, montar, Persona, type Entorno } from './ayuda.ts';
@@ -63,6 +65,16 @@ describe('autenticación', () => {
     expect((await p.pedir('POST', '/auth/logout', {}, { 'x-mdc': '' })).estado).toBe(403);
     expect((await p.pedir('POST', '/auth/logout', {}, { origin: 'https://malicioso.example' })).estado).toBe(403);
     expect((await p.pedir('GET', '/admin')).estado).toBe(403);
+  });
+  it('el origen local solo se acepta fuera de producción', async () => {
+    const base = { ...process.env, APP_URL: 'https://app.example' }, cab = { 'x-mdc': '1', origin: 'http://localhost:3000' };
+    for (const [modo, estado] of [['development', 200], ['production', 403]] as const) {
+      const config = leerConfig({ ...base, NODE_ENV: modo }), bd = crearBD(config);
+      const app = await crearApp({ bd, config, cartero: { configurado: false, enviar: async () => {} }, pagos: null, ia: null });
+      expect((await app.inject({ method: 'POST', url: '/api/auth/logout', headers: cab, payload: {} })).statusCode, modo).toBe(estado);
+      expect((await app.inject({ method: 'POST', url: '/api/auth/logout', headers: { ...cab, origin: 'https://malicioso.example' }, payload: {} })).statusCode).toBe(403);
+      await app.close(); await bd.cerrar();
+    }
   });
   it('la cookie no es accesible por JavaScript y la sesión muere al salir', async () => {
     const p = await nueva(), vieja = p.cookie;
