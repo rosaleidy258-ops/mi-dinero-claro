@@ -1,0 +1,46 @@
+# Un solo servidor: base de datos, aplicación y HTTPS automático. Variables en .env.produccion (ver docs/DESPLIEGUE.md).
+services:
+  bd:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: midinero
+      POSTGRES_PASSWORD: ${CLAVE_BD_DUENO:?define CLAVE_BD_DUENO}
+    volumes: [datos:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d midinero"], interval: 5s, retries: 20 }
+  migrar:
+    build: .
+    command: ["node", "server/migrar.ts"]
+    depends_on: { bd: { condition: service_healthy } }
+    environment:
+      DATABASE_URL_DUENO: postgres://postgres:${CLAVE_BD_DUENO}@bd:5432/midinero
+      DATABASE_URL_APP: &app postgres://mdc_app:${CLAVE_BD_APP:?define CLAVE_BD_APP}@bd:5432/midinero
+      DATABASE_URL_SISTEMA: &sistema postgres://mdc_sistema:${CLAVE_BD_SISTEMA:?define CLAVE_BD_SISTEMA}@bd:5432/midinero
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on: { migrar: { condition: service_completed_successfully } }
+    environment:
+      APP_URL: https://${DOMINIO:?define DOMINIO}
+      DATABASE_URL_APP: *app
+      DATABASE_URL_SISTEMA: *sistema
+      PROXY_CONFIABLE: "true"
+      DEMO_HABILITADO: ${DEMO_HABILITADO:-true}
+      CORREO_SOPORTE: ${CORREO_SOPORTE:-}
+      SMTP_URL: ${SMTP_URL:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      IA_TOPE_USD_MES: ${IA_TOPE_USD_MES:-25}
+      IA_MODELO: ${IA_MODELO:-claude-opus-5-6}
+      IA_USD_ENTRADA_MTOK: ${IA_USD_ENTRADA_MTOK:-4}
+      IA_USD_SALIDA_MTOK: ${IA_USD_SALIDA_MTOK:-20}
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMINIO: "${DOMINIO}" }
+    volumes: ["./despliegue/Caddyfile:/etc/caddy/Caddyfile:ro", "certificados:/data"]
+    depends_on: [app]
+volumes: { datos: {}, certificados: {} }
