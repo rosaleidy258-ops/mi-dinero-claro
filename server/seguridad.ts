@@ -39,6 +39,11 @@ export async function leerSesion(bd: BD, c: Config, req: FastifyRequest): Promis
     return s ? { userId: s.user_id, rol: s.rol, esDemo: s.es_demo, hash: h } : null;
   });
 }
+/** IP para los límites. IP_CABECERA: cabecera que la plataforma siempre sobrescribe (p. ej. cf-connecting-ip en Render). */
+export const ipCliente = (c: Config, req: FastifyRequest): string => {
+  const v = c.IP_CABECERA ? req.headers[c.IP_CABECERA.toLowerCase()] : undefined;
+  return typeof v === 'string' && v ? v : req.ip;
+};
 export function exigir(req: FastifyRequest): Sesion {
   if (!req.sesion) throw new ErrorApp(401, 'sin_sesion', 'Inicia sesión para continuar');
   return req.sesion;

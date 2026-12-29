@@ -1,0 +1,30 @@
+# Publica la app en Render: un servicio web con HTTPS y su base PostgreSQL. Pasos en docs/DESPLIEGUE.md
+# «free» sirve para probar: la base gratuita caduca a los 30 días y el servicio se duerme sin visitas.
+# Para uso real: plan starter en el servicio y basic-256mb en la base.
+databases:
+  - name: mi-dinero-claro-bd
+    plan: free
+    region: virginia
+    databaseName: midinero
+    postgresMajorVersion: "16"
+    ipAllowList: [] # sin acceso desde internet
+
+services:
+  - type: web
+    name: mi-dinero-claro
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerCommand: node server/arranque-nube.ts
+    healthCheckPath: /api/salud
+    envVars:
+      - key: DATABASE_URL_DUENO
+        fromDatabase: { name: mi-dinero-claro-bd, property: connectionString }
+      - key: CLAVE_BD_APP
+        generateValue: true
+      - key: CLAVE_BD_SISTEMA
+        generateValue: true
+      - key: PORT
+        value: "3000"
+      - key: IP_CABECERA
+        value: cf-connecting-ip

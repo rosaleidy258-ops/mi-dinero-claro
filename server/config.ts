@@ -10,7 +10,7 @@ const Entorno = z.object({
   APP_URL: z.url().default('http://localhost:5173'),
   DATABASE_URL_APP: z.string().min(1), DATABASE_URL_SISTEMA: z.string().min(1),
   BD_SSL: bool(false), BD_CA: opc,
-  PROXY_CONFIABLE: bool(false),
+  PROXY_CONFIABLE: bool(false), IP_CABECERA: opc,
   DEMO_HABILITADO: bool(true), CORREO_SOPORTE: opc,
   SMTP_URL: opc, CORREO_REMITENTE: opc,
   STRIPE_SECRET_KEY: opc, STRIPE_WEBHOOK_SECRET: opc,

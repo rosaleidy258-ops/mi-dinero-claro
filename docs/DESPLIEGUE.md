@@ -15,7 +15,22 @@
 
 **IA.** Usa `claude-opus-5-6`, que exige retención de datos de 30 días en Anthropic; menciónalo en la política de privacidad. Si el modelo rechaza una consulta por seguridad, la API la reintenta con otro modelo de Anthropic (opción *fallbacks*, activada). Puedes elegir uno más económico con `IA_MODELO` y ajustar sus precios en `IA_USD_ENTRADA_MTOK` e `IA_USD_SALIDA_MTOK`.
 
-## Publicar en un servidor
+## Opción rápida: Render, sin servidor ni dominio
+
+`render.yaml` crea la app con HTTPS y su base de datos.
+
+1. Abre https://render.com/deploy?repo=https://github.com/rosaleidy258-ops/mi-dinero-claro y crea una cuenta o inicia sesión.
+2. Pon un nombre, revisa que los dos planes digan *Free* y confirma. Tarda varios minutos.
+3. En el servicio `mi-dinero-claro`, abre la dirección `https://….onrender.com`.
+4. Para administrar: regístrate en la app, agrega en Render → *Environment* la variable `ADMIN_CORREO` con ese correo y guarda para que se vuelva a desplegar.
+
+**El plan gratuito es para probar.** Sin visitas el servicio se duerme (tarda cerca de un minuto en despertar y no envía avisos), bloquea los puertos SMTP habituales, y la base caduca a los 30 días y se borra tras un margen de 14, sin copias.
+
+**Antes de invitar a personas reales**, pasa el servicio a `starter` y la base a `basic-256mb` en `render.yaml`. Son unos US$13 al mes más almacenamiento según fuentes de 2026; confirma el precio en Render. Después completa la lista [Antes de abrir al público](#antes-de-abrir-al-público).
+
+El arranque usa `server/arranque-nube.ts`, que aplica las migraciones antes de iniciar. Sirve en otras plataformas con Docker: define `DATABASE_URL_DUENO`, `CLAVE_BD_APP`, `CLAVE_BD_SISTEMA` y `APP_URL`. Con dominio propio, define `APP_URL` con él.
+
+## Publicar en un servidor propio
 
 1. Apunta el dominio a la IP del servidor y abre los puertos 80 y 443.
 2. Copia el proyecto y crea `.env.produccion`. Genera cada clave con `openssl rand -hex 24`; usa solo letras y números, porque van dentro de una dirección.

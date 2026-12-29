@@ -5,7 +5,7 @@ import { clave, correo, Login, Registro } from '../../shared/esquemas.ts';
 import { hoyEn } from '../../shared/fechas.ts';
 import { una, type Tx } from '../db.ts';
 import { campo, ErrorApp } from '../errores.ts';
-import { abrirSesion, cifrarClave, exigir, HASH_SENUELO, huella, nombreCookie, nuevoToken, verificarClave } from '../seguridad.ts';
+import { ipCliente, abrirSesion, cifrarClave, exigir, HASH_SENUELO, huella, nombreCookie, nuevoToken, verificarClave } from '../seguridad.ts';
 import { crearUsuario } from '../servicios/alta.ts';
 import { crearDemo } from '../servicios/demo.ts';
 
@@ -13,7 +13,7 @@ interface UsuarioBD { id: string; correo: string; clave_hash: string; intentos_f
 
 export function rutasAuth(app: App, ctx: Contexto): void {
   const { bd, config: c } = ctx;
-  const limite = (max: number, ventana = '15 minutes') => ({ config: { rateLimit: { max: c.NODE_ENV === 'test' ? 100000 : max, timeWindow: ventana, keyGenerator: (r: FastifyRequest) => r.ip } } }); // siempre por IP: aquí cambiar de sesión no debe reiniciar la cuenta
+  const limite = (max: number, ventana = '15 minutes') => ({ config: { rateLimit: { max: c.NODE_ENV === 'test' ? 100000 : max, timeWindow: ventana, keyGenerator: (r: FastifyRequest) => ipCliente(c, r) } } }); // siempre por IP: aquí cambiar de sesión no debe reiniciar la cuenta
 
   async function mandarEnlace(tx: Tx, userId: string, para: string, tipo: 'recuperacion' | 'verificacion'): Promise<() => Promise<void>> {
     const token = nuevoToken();

@@ -11,7 +11,7 @@ import type { Config } from './config.ts';
 import type { Cartero } from './correo.ts';
 import type { BD } from './db.ts';
 import { ErrorApp } from './errores.ts';
-import { leerSesion } from './seguridad.ts';
+import { ipCliente, leerSesion } from './seguridad.ts';
 import type { Proveedor } from './servicios/pagos.ts';
 import type { MotorIA } from './servicios/ia.ts';
 import { rutasAuth } from './rutas/auth.ts';
@@ -53,7 +53,7 @@ export async function crearApp(ctx: Contexto): Promise<App> {
   await app.register(rateLimit, {
     global: true, max: c.NODE_ENV === 'test' ? 100000 : 300, timeWindow: '1 minute',
     // Después de leer la sesión, para contar por persona: en redes móviles muchas personas comparten una misma IP.
-    hook: 'preHandler', keyGenerator: (r) => r.sesion?.userId ?? r.ip, allowList: (r) => !r.url.startsWith('/api/'),
+    hook: 'preHandler', keyGenerator: (r) => r.sesion?.userId ?? ipCliente(c, r), allowList: (r) => !r.url.startsWith('/api/'),
     errorResponseBuilder: (_r, x) => new ErrorApp(429, 'demasiadas_solicitudes', `Demasiados intentos. Prueba de nuevo en ${x.after}.`),
   });
 
